@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somewhere You Remember · Maple Row</title>
+<style>
+  :root { --ink: #fff; --glow: #ff9fdc; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1026; color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  canvas#c { display: block; width: 100vw; height: 100vh; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; }
+  #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: radial-gradient(ellipse at center, #3a2452, #140b20); z-index: 10; transition: opacity 1.2s; }
+  #loader .t { font-size: 13px; text-transform: uppercase; }
+  #loader .t::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ffd08a; margin-right: 10px; }
+  #bar { width: 170px; height: 2px; background: #ffffff22; } #bar i { display: block; height: 100%; width: 0; background: #ffd9a8; transition: width .2s; }
+  #loader .s { font-size: 11px; opacity: .7; }
+  #menu { position: fixed; left: 0; right: 0; bottom: 0; padding: 26px 30px; display: flex; align-items: center; gap: 26px; flex-wrap: wrap;
+    background: linear-gradient(transparent, rgba(8,8,10,.6)); transition: opacity .6s; }
+  #menu h1 { margin: 0; font-weight: 500; font-size: 30px; line-height: 1; text-shadow: 0 0 18px #ff9fdc88; }
+  #menu .sub { font-size: 10px; margin-top: 8px; opacity: .85; cursor: pointer; }
+  #places { position: absolute; bottom: 100%; left: 30px; margin-bottom: -8px; background: rgba(30,14,48,.82); backdrop-filter: blur(10px);
+    border: 1px solid #ffffff22; border-radius: 10px; padding: 8px; display: none; min-width: 220px; }
+  #places.open { display: block; }
+  #places button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #fff; padding: 9px 12px; font: inherit; font-size: 15px; border-radius: 6px; cursor: pointer; }
+  #places button:hover, #places button.on { background: #ffffff1c; }
+  #go { background: #fff; color: #2a1640; border: 0; border-radius: 999px; padding: 13px 26px; font: inherit; font-size: 16px; cursor: pointer; box-shadow: 0 0 30px #ff9fdc66; }
+  #go:hover { background: #ffe9f6; }
+  .keys { font-size: 13px; opacity: .92; } .keys b { margin-right: 6px; } .keys span { margin-right: 16px; opacity: .8; }
+  #caption { position: fixed; left: 50%; bottom: 15%; transform: translateX(-50%); max-width: 80vw; text-align: center; font-size: 23px; font-style: italic;
+    text-shadow: 0 0 12px #6a3ca8, 0 1px 2px #2a1040; pointer-events: none; opacity: 0; transition: opacity .9s; }
+  #place { position: fixed; left: 50%; top: 16%; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; transition: opacity 1.6s; }
+  #place .n { font-size: 40px; text-shadow: 0 0 24px #ff9fdcaa; } #place .k { font-size: 10px; margin-top: 8px; opacity: .85; }
+  #stamp { position: fixed; top: 22px; right: 28px; font-size: 12px; text-align: right; opacity: .75; pointer-events: none; text-shadow: 0 0 6px #ff7fd0; }
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #dot { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #fff; opacity: 0; pointer-events: none; }
+#tapecard{position:fixed;inset:0;background:#05050a;color:#e8e6dc;display:none;align-items:center;justify-content:center;text-align:center;white-space:pre-line;font:600 clamp(15px,2.4vw,26px)/1.7 'Courier New',monospace;letter-spacing:.14em;z-index:6;text-shadow:2px 0 rgba(255,0,60,.35),-2px 0 rgba(0,180,255,.35)}
+#tapehud{position:fixed;inset:0;display:none;pointer-events:none;z-index:7;color:#f2f0e6;font:700 clamp(13px,1.7vw,20px)/1.4 'Courier New',monospace;letter-spacing:.1em;text-shadow:0 0 6px rgba(0,0,0,.8),2px 0 rgba(255,0,60,.3)}
+#tapehud div{position:absolute}
+.tapes{display:flex;gap:8px;align-items:center;margin:10px 0 2px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:rgba(255,255,255,.7)}
+.tapes button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);color:#fff;font:inherit;padding:6px 9px;border-radius:3px;cursor:pointer}
+.tapes button:hover{background:#fff;color:#000}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="place"><div class="n"></div><div class="k mono"></div></div>
+<div id="caption"></div>
+<div id="tapecard"></div>
+<div id="tapehud"><div style="left:5%;top:6%">PLAY ▶</div><div id="tapecount" style="right:5%;top:6%">SP  0:00:00</div><div style="left:5%;bottom:8%">OCT 14 1994<br><span id="tapeclock">4:00 PM</span></div></div>
+<div id="dot"></div>
+<div id="flash"></div>
+<div id="menu">
+  <div id="places"></div>
+  <div><h1>Somewhere You Remember</h1><div class="sub mono" id="placeBtn">MAPLE ROW ⌄</div></div>
+  <button id="go">→ &nbsp;Explore</button>
+  <div class="keys"><b>WASD</b><span>Walk</span><b>Mouse</b><span>Look</span><b>Shift</b><span>Run</span><b>Space</b><span>Jump</span><b>F</b><span>Flashlight</span><b>V</b><span>Tape look</span><b>Esc</b><span>Pause</span></div>
+  <div class="tapes">TAPES <button data-tape="0">01</button><button data-tape="1">02</button><button data-tape="2">03</button><button data-tape="3">04</button><button data-tape="4">05</button></div>
+</div>
+<div id="loader"><div class="t mono">Somewhere you remember</div><div id="bar"><i></i></div><div class="s mono" id="loadmsg">Loading surfaces and light</div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

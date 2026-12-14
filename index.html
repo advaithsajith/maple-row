@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somewhere You Remember — the Maple Row tapes</title>
+<meta name="description" content="An analog-horror series in five short tapes, and the street you can walk through.">
+<style>
+  :root { --ink: #e8e6dc; --dim: #8d8a80; --bg: #07070b; --line: #24242c; --hot: #d8523c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Courier New", ui-monospace, Menlo, monospace; }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 20px 80px; }
+  .stamp { display: flex; justify-content: space-between; color: var(--dim); font-size: 13px; letter-spacing: .12em; }
+  h1 { font-size: clamp(30px, 6vw, 58px); line-height: 1.05; letter-spacing: .04em; margin: 44px 0 14px; text-wrap: balance;
+       text-shadow: 2px 0 rgba(255, 0, 60, .35), -2px 0 rgba(0, 180, 255, .35); }
+  .lede { max-width: 62ch; color: #c9c6bb; margin: 0 0 26px; }
+  .note { border: 1px solid var(--line); border-left: 3px solid var(--hot); padding: 12px 16px; max-width: 70ch; font-size: 14px; color: #b9b6ab; margin: 0 0 40px; }
+  .cta { display: inline-block; background: var(--ink); color: #000; text-decoration: none; padding: 12px 20px; font-weight: 700; letter-spacing: .1em; }
+  .cta:hover, .cta:focus-visible { background: var(--hot); color: #fff; outline: none; }
+  h2 { font-size: 14px; letter-spacing: .2em; color: var(--dim); font-weight: 400; margin: 64px 0 18px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .tape { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 22px; margin: 0 0 40px; align-items: start; }
+  .tape video { width: 100%; aspect-ratio: 16 / 9; background: #000; display: block; border: 1px solid var(--line); }
+  .tape h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: .06em; }
+  .tape .n { color: var(--hot); display: block; font-size: 13px; letter-spacing: .2em; margin-bottom: 4px; }
+  .tape p { margin: 0; color: #b9b6ab; font-size: 15px; }
+  footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); margin-top: 60px; padding-top: 18px; }
+  footer a { color: var(--ink); }
+  @media (max-width: 720px) { .tape { grid-template-columns: 1fr; gap: 10px; } main { padding-top: 32px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="stamp"><span>PLAY ▶</span><span>OCT 14 1994 · 4:00 PM</span></div>
+  <h1>SOMEWHERE YOU REMEMBER</h1>
+  <p class="lede">Maple Row is one warm afternoon that never ends. The Caretaker fills it with children nobody was looking for, and gives them everything they ask for. There is one rule: be happy.</p>
+  <p class="note">Content note: this is a horror story about abducted and mistreated children. Nothing violent is shown, but the themes are dark. Not for young viewers.</p>
+  <a class="cta" href="world/">WALK THE STREET →</a>
+
+  <h2>THE FIVE ARRIVALS TAPES</h2>
+
+  <section class="tape">
+    <video controls preload="none" poster="videos/tape01.jpg" src="videos/tape01.mp4"></video>
+    <div><h3><span class="n">TAPE 01</span>Welcome to Maple Row</h3><p>An orientation video for new arrivals. You were cold, you were hungry, somebody was shouting. None of that is here.</p></div>
+  </section>
+  <section class="tape">
+    <video controls preload="none" poster="videos/tape02.jpg" src="videos/tape02.mp4"></video>
+    <div><h3><span class="n">TAPE 02</span>Everything You Want</h3><p>The water is always warm. One resident asked for the sea, so there is a whale. It is better than real.</p></div>
+  </section>
+  <section class="tape">
+    <video controls preload="none" poster="videos/tape03.jpg" src="videos/tape03.mp4"></video>
+    <div><h3><span class="n">TAPE 03</span>Complaints</h3><p>Complaints are heard in room 204. Every room is 204. The Caretaker hears each one in person.</p></div>
+  </section>
+  <section class="tape">
+    <video controls preload="none" poster="videos/tape04.jpg" src="videos/tape04.mp4"></video>
+    <div><h3><span class="n">TAPE 04</span>Long-Term Residents</h3><p>He was seven when he arrived. He has had forty thousand afternoons, and every one of them was perfect.</p></div>
+  </section>
+  <section class="tape">
+    <video controls preload="none" poster="videos/tape05.jpg" src="videos/tape05.mp4"></video>
+    <div><h3><span class="n">TAPE 05</span>Recess</h3><p>Recess ends when the bell rings. Tell me which one is real, then tell me why that matters more than being warm.</p></div>
+  </section>
+
+  <footer>
+    The street is a browser 3D world: desktop, keyboard and mouse. It loads about 200 MB, so give it a moment.<br>
+    Voices are synthesised in the browser; no recordings were used. Textures, models and sky are CC0 from <a href="https://polyhaven.com">Poly Haven</a>. Built with <a href="https://threejs.org">three.js</a>.
+  </footer>
+</main>
+</body>
+</html>
