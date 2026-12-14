@@ -576,7 +576,7 @@ function buildGrass() {
         #include <fog_fragment>
       }`,
   });
-  const m = new THREE.Mesh(geo, grassMat); m.frustumCulled = false; m.userData.keep = true; scene.add(m);
+  const m = new THREE.Mesh(geo, grassMat); m.frustumCulled = false; m.userData.keep = true; m.userData.noAO = true; scene.add(m);
 
   // drifting blossom petals
   const PN = 260, pg = new THREE.BufferGeometry(), pp = new Float32Array(PN * 3);
@@ -642,7 +642,7 @@ function buildGrass() {
       }`,
   });
   litterMat.uniforms.map.value = leafTex;
-  const litter = new THREE.Mesh(lg, litterMat); litter.frustumCulled = false; litter.userData.keep = true; scene.add(litter);
+  const litter = new THREE.Mesh(lg, litterMat); litter.frustumCulled = false; litter.userData.keep = true; litter.userData.noAO = true; scene.add(litter);
 }
 
 // ───────────────────────── the street ─────────────────────────
@@ -813,7 +813,7 @@ function buildNatatorium(bx, bz) {
   water.rotation.x = -Math.PI / 2; water.position.y = .95; water.userData.keep = true; g.add(water);
 
   // things left by the pool
-  g.add(put(inst('WetFloorSign_01', .65, 'h', .5), 14, DK, 3, .4));
+  g.add(put(inst('WetFloorSign_01', .65, 'h', .5), -13.5, DK, -22, .4));
   for (const [x, z, r] of [[-17, 8, 1.2], [-17.4, 9.4, 1.5], [-16.8, -14, 2], [15, -22, -2.2], [17, 20, -1.6]]) g.add(put(inst('plastic_monobloc_chair_01', .88, 'h', .5), x, DK, z, r));
   g.add(put(inst('potted_plant_01', 1.5, 'h', .5), 18.5, DK, -5.5)); g.add(put(inst('painted_wooden_bench', .95, 'h', .5), -19.5, DK, -4, Math.PI / 2));
   const ducks = [];
@@ -1435,21 +1435,68 @@ let caretaker, ctCool = 6, ctLine = 0;
 const CT_POSTS = [[-4.9, -34], [-110, -12], [107, 40], [70.4, -63.3], [62.4, 104.6], [80.6, -104]];   // one per place, same order as PLACES
 const CT_LINES = ['are you happy? say it.', 'nobody was looking for you. i looked.', 'ask for anything. it will be there in the morning.', 'do not knock on the dark houses.', 'i heard that. i hear everything said on this street.', 'you were cold out there. remember that.'];
 function buildCaretaker() {
-  const g = new THREE.Group(), body = new THREE.Group(), cloth = flat(0x495246, { rough: .95, env: .4 }), dark = flat(0x1c1d1c, { rough: .8, env: .4 }), skin = flat(0xd9d3c5, { rough: .32, env: .7 }), brass = flat(0xb89a4a, { rough: .35, metal: .9 });
-  for (const sx of [-1, 1]) { body.add(cyl(.085, .075, 1.12, cloth, sx * .11, .6, 0, 10)); body.add(tbox(.15, .1, .31, dark, sx * .11, .05, .05)); }
-  const torso = cyl(.2, .165, .88, cloth, 0, 1.56, .03, 12); torso.rotation.x = .09; body.add(torso);
-  body.add(ball(.21, cloth, 0, 1.93, .07, 12)); body.add(tbox(.34, .04, .2, dark, 0, 1.14, .02));
-  for (const sx of [-1, 1]) { const arm = cyl(.058, .045, 1.08, cloth, sx * .29, 1.42, .08, 8); arm.rotation.z = sx * .05; body.add(arm); body.add(ball(.065, skin, sx * .32, .86, .09, 10)); }
-  body.add(cyl(.05, .06, .16, skin, 0, 2.06, .1, 8));
-  const head = ball(.15, skin, 0, 2.25, .12, 20); head.scale.set(.92, 1.28, 1); body.add(head);                 // no face
-  body.add(cyl(.15, .155, .075, dark, 0, 2.4, .11, 16)); body.add(tbox(.22, .02, .16, dark, 0, 2.37, .25));
-  body.add(tbox(.09, .035, .01, flat(0xe8e2d0, { rough: .8 }), .1, 1.72, .215));
-  const ring = mk(new THREE.TorusGeometry(.07, .008, 6, 18), brass, .32, .76, .09); body.add(ring);
-  for (let i = 0; i < 6; i++) body.add(tbox(.012, .09, .03, brass, .32 + (i - 2.5) * .016, .66 - (i % 2) * .02, .09));
-  body.add(tbox(.13, .2, .13, dark, -.32, .68, .09)); body.add(cyl(.004, .004, .14, dark, -.32, .82, .09, 4));
+  const g = new THREE.Group(), body = new THREE.Group();
+  const weave = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#8a8a8a'; c.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 2) { c.fillStyle = `rgba(0,0,0,${.10 + Math.random() * .12})`; c.fillRect(i, 0, 1, h); c.fillRect(0, i, w, 1); } for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${Math.random() < .5 ? 255 : 0},${Math.random() < .5 ? 255 : 0},0,.05)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
+  weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(10, 10); weave.colorSpace = THREE.NoColorSpace;
+  const stain = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { const x = Math.random() * w, y = Math.random() * h, r = 8 + Math.random() * 40, gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(40,34,24,${.10 + Math.random() * .22})`); gr.addColorStop(1, 'rgba(40,34,24,0)'); c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2); } for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(20,18,14,${.05 + Math.random() * .1})`; c.fillRect(Math.random() * w, 0, 1 + Math.random() * 3, h); } });
+  stain.wrapS = stain.wrapT = THREE.RepeatWrapping;
+  const cloth = flat(0x3d4844, { rough: .96, env: .35, x: { map: stain, bumpMap: weave, bumpScale: .8 } }), dark = flat(0x171716, { rough: .62, env: .5 }), skin = flat(0xcfc8b8, { rough: .5, env: .5, x: { map: stain } }), brass = flat(0xb89a4a, { rough: .35, metal: .9 }), iron = flat(0x2a2b2a, { rough: .55, metal: .7 });
+  const HIP = 1.06, LEAN = .11, cs = Math.cos(LEAN), sn = Math.sin(LEAN), UP = new THREE.Vector3(0, 1, 0);
+  const P = (x, y, z) => new THREE.Vector3(x, HIP + y * cs - z * sn, y * sn + z * cs);      // upper-body space → world, leaning forward from the hips
+  const limb = (a, b, ra, rb, mat, seg = 16) => {                                              // tapered segment with a rounded joint at each end
+    const d = b.clone().sub(a), m = mk(new THREE.CylinderGeometry(rb, ra, d.length(), seg, 1, true), mat); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.clone().normalize()); body.add(m);
+    body.add(ball(ra, mat, a.x, a.y, a.z, seg)); body.add(ball(rb, mat, b.x, b.y, b.z, seg));
+  };
+  const lathe = (pts, mat, sx, sz, seg = 28) => { const ge = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg); ge.scale(sx, 1, sz); return mk(ge, mat); };
+  // legs and boots
+  for (const s of [-1, 1]) {
+    const hip = new THREE.Vector3(s * .105, HIP + .02, 0), knee = new THREE.Vector3(s * .115, .56, .035), ank = new THREE.Vector3(s * .12, .13, -.01);
+    limb(hip, knee, .1, .08, cloth); limb(knee, ank, .08, .07, cloth);
+    const cuff = mk(new THREE.TorusGeometry(.072, .016, 8, 18), cloth, ank.x, .15, ank.z); cuff.rotation.x = Math.PI / 2; body.add(cuff);
+    const toe = ball(.075, dark, s * .12, .062, .13, 16); toe.scale.set(.95, .72, 1.5); body.add(toe);
+    const heel = ball(.07, dark, s * .12, .075, -.02, 14); heel.scale.set(1, 1, 1.15); body.add(heel);
+    body.add(tbox(.15, .026, .34, iron, s * .12, .013, .06));
+  }
+  // coverall torso: one smooth turned shape, flattened front to back, leaning from the hips
+  const torso = lathe([[0, -.06], [.15, -.05], [.185, .04], [.19, .14], [.18, .28], [.178, .42], [.2, .58], [.225, .72], [.235, .8], [.2, .87], [.12, .92], [.075, .945], [.07, .99]], cloth, 1, .66);
+  torso.position.set(0, HIP, 0); torso.rotation.x = LEAN; body.add(torso);
+  const belt = lathe([[.186, .1], [.196, .105], [.196, .15], [.186, .155]], dark, 1, .68); belt.position.set(0, HIP, 0); belt.rotation.x = LEAN; body.add(belt);
+  const front = (w, h, d, mat, x, y, z) => { const m = tbox(w, h, d, mat); m.position.copy(P(x, y, z)); m.rotation.x = LEAN; body.add(m); return m; };
+  front(.05, .04, .012, brass, 0, .128, .128);                                                  // buckle
+  front(.012, .66, .008, iron, 0, .5, .136);                                                    // zip
+  for (const s of [-1, 1]) { front(.1, .11, .008, cloth, s * .1, .6, .128); front(.104, .03, .012, cloth, s * .1, .665, .13); }   // chest pockets and flaps
+  front(.085, .03, .006, flat(0xe4decb, { rough: .8 }), .1, .715, .128);                        // name tape, left blank
+  const collar = mk(new THREE.TorusGeometry(.082, .022, 8, 20), cloth); collar.position.copy(P(0, .955, .01)); collar.rotation.x = Math.PI / 2 + LEAN; collar.scale.set(1, 1, 1.6); body.add(collar);
+  // arms: too long. The right hangs past the knee with the keys, the left holds the lamp out in front
+  const shR = P(.245, .82, 0), elR = P(.285, .4, -.03), wrR = P(.3, -.04, .05), shL = P(-.245, .82, 0), elL = P(-.3, .46, .03), wrL = P(-.29, .26, .33);
+  limb(shR, elR, .078, .06, cloth); limb(elR, wrR, .06, .046, cloth); limb(shL, elL, .078, .06, cloth); limb(elL, wrL, .06, .046, cloth);
+  const hand = (w, dir, curl) => {                                                              // palm, four long fingers, thumb
+    const hg = new THREE.Group(); hg.position.copy(w); hg.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize()); body.add(hg);
+    const palm = ball(.042, skin, 0, -.05, 0, 14); palm.scale.set(1, 1.25, .5); hg.add(palm);
+    for (let i = 0; i < 4; i++) { const fx = (i - 1.5) * .021, f1 = mk(new THREE.CapsuleGeometry(.0095, .06, 4, 8), skin, fx, -.125, curl * .012), f2 = mk(new THREE.CapsuleGeometry(.0085, .05 - Math.abs(i - 1.5) * .008, 4, 8), skin, fx, -.185, curl * .045); f1.rotation.x = -curl * .35; f2.rotation.x = -curl * .9; hg.add(f1, f2); }
+    const th = mk(new THREE.CapsuleGeometry(.011, .05, 4, 8), skin, .045, -.07, .012); th.rotation.z = .6; hg.add(th);
+    const wc = mk(new THREE.TorusGeometry(.046, .013, 8, 16), cloth, 0, -.005, 0); wc.rotation.x = Math.PI / 2; hg.add(wc);
+  };
+  hand(wrR, new THREE.Vector3(.02, -1, .08), .35); hand(wrL, new THREE.Vector3(0, -1, .25), 1);
+  // neck, blank head, ears, cap
+  limb(P(0, .93, .015), P(0, 1.08, .05), .058, .05, skin);
+  const hc = P(0, 1.2, .075), head = lathe([[0, -.19], [.05, -.185], [.092, -.15], [.118, -.09], [.132, -.01], [.136, .06], [.128, .12], [.105, .165], [.06, .19], [0, .198]], skin, .9, 1.04, 36);
+  head.position.copy(hc); head.rotation.x = LEAN * .6; body.add(head);                         // no face
+  for (const s of [-1, 1]) { const ear = ball(.03, skin, hc.x + s * .12, hc.y - .01, hc.z - .01, 12); ear.scale.set(.35, 1, .7); body.add(ear); }
+  const cap = lathe([[.128, 0], [.131, .03], [.127, .075], [.1, .098], [0, .104]], dark, .93, 1.06, 28); cap.position.set(hc.x, hc.y + .095, hc.z + .005); cap.rotation.x = LEAN * .6 - .06; body.add(cap);
+  const brim = mk(new THREE.CylinderGeometry(.118, .118, .012, 24, 1, false, -Math.PI / 2, Math.PI), dark, hc.x, hc.y + .098, hc.z + .09); brim.rotation.x = .16; brim.rotation.y = Math.PI / 2; brim.scale.set(1.05, 1, .95); body.add(brim);
+  // keys at the right hip
+  const kx = .2, ky = HIP + .02, kz = .06, ring = mk(new THREE.TorusGeometry(.05, .005, 6, 20), brass, kx, ky - .05, kz); ring.rotation.y = Math.PI / 2; body.add(ring);
+  for (let i = 0; i < 7; i++) { const k = tbox(.004, .075 + (i % 3) * .012, .016, brass, kx + (i - 3) * .006, ky - .13 - (i % 2) * .012, kz + (i - 3) * .012); k.rotation.x = (i - 3) * .09; body.add(k); body.add(ball(.011, brass, kx + (i - 3) * .006, ky - .095, kz + (i - 3) * .012, 8)); }
+  // hurricane lamp in the left hand
+  const lx = wrL.x, lz = wrL.z + .05, ly = wrL.y - .5;
+  const bail = mk(new THREE.TorusGeometry(.075, .004, 6, 20, Math.PI), iron, lx, ly + .21, lz); body.add(bail);
+  body.add(cyl(.05, .062, .05, iron, lx, ly, lz, 16)); body.add(cyl(.03, .05, .03, iron, lx, ly + .04, lz, 16));
+  body.add(cyl(.05, .034, .03, iron, lx, ly + .205, lz, 16)); body.add(cyl(.02, .028, .03, iron, lx, ly + .235, lz, 12));
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .78; body.add(cyl(.003, .003, .16, iron, lx + Math.cos(a) * .058, ly + .125, lz + Math.sin(a) * .058, 4)); }
   bake(body); g.add(body);
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), glowM(0xffc070, 5)); lamp.position.set(-.32, .68, .09); lamp.userData.noCast = true; g.add(lamp);
-  const pl = new THREE.PointLight(0xffb060, 5, 9, 1.8); pl.position.set(-.32, .75, .25); g.add(pl);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.043, 14, 10), glowM(0xffc070, 5)); lamp.scale.y = 1.5; lamp.position.set(lx, ly + .125, lz); lamp.userData.noCast = true; g.add(lamp);
+  const pl = new THREE.PointLight(0xffb060, 5, 9, 1.8); pl.position.set(lx - .05, ly + .15, lz + .3); g.add(pl);
   addW(g, CT_POSTS[0][0], CT_POSTS[0][1]); caretaker = g; g.userData.body = body;
   updaters.push((t, dt) => {
     const b = g.userData.base, dx = wrap(b.x, player.x, PX) - player.x, dz = wrap(b.z, player.z, PZ) - player.z, d = Math.hypot(dx, dz);
